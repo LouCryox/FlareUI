@@ -664,12 +664,11 @@ function NP.PaintImportantGlow(g, c)
 end
 -- its border: the frame's own (border, a BackdropTemplate frame), or a 1 px line round "to" without one
 function NP.LayoutPulseBorder(g, border, to, edgeFile)
-    g.edge.addBlend = nil
     g.pbBorder, g.pbTo, g.pbOwn = border, to, edgeFile and true or false
-    if edgeFile then
-        g.edge:SetBackdrop(border:GetBackdrop())
-    else
-        g.edge:SetBackdrop({ edgeFile = C.WHITE, edgeSize = 1 })
+    local info = edgeFile and (border.backdropInfo or border:GetBackdrop()) or ns.EdgeBackdropOf(C.WHITE, 1)
+    if g.edge.backdropInfo ~= info then
+        g.edge.addBlend = nil
+        g.edge:SetBackdrop(info)
     end
     NP.Anchored(g, NP.PlacePulseBorder)
 end
@@ -1230,7 +1229,7 @@ function NP.LayoutLevel(p, db, boxH)
             p.levelInner:Hide()
         end
         if p.edgeFile then
-            p.levelBorder:SetBackdrop({ edgeFile = p.edgeFile, edgeSize = p.edgeSize })
+            p.levelBorder:SetBackdrop(ns.EdgeBackdropOf(p.edgeFile, p.edgeSize))
             local c = ns.BORDER_COLOR
             p.levelBorder:SetBackdropBorderColor(c.r, c.g, c.b, c.a)
             p.levelBorder:Show()
@@ -1348,7 +1347,7 @@ function NP.LayoutThreat(p, db)
         local bgIn = p.bgInset or 0
         NP.Background(box, bgIn, p.bgCut or bgIn, (db.bgOpacity or 90) / 100)
         if p.edgeFile then
-            p.threatBoxBorder:SetBackdrop({ edgeFile = p.edgeFile, edgeSize = p.edgeSize })
+            p.threatBoxBorder:SetBackdrop(ns.EdgeBackdropOf(p.edgeFile, p.edgeSize))
             local c = ns.BORDER_COLOR
             p.threatBoxBorder:SetBackdropBorderColor(c.r, c.g, c.b, c.a)
             p.threatBoxBorder:Show()
@@ -2397,7 +2396,7 @@ function NP.Layout(p)
 
     p.edgeFile, p.edgeSize = edgeFile, edge
     if edgeFile then
-        p.border:SetBackdrop({ edgeFile = edgeFile, edgeSize = edge })
+        p.border:SetBackdrop(ns.EdgeBackdropOf(edgeFile, edge))
         p.border:Show()
     else
         p.border:SetBackdrop(nil)
@@ -2471,7 +2470,7 @@ function NP.Layout(p)
         p.cast.Border:SetPoint("TOPLEFT", p.cast.Backdrop, "TOPLEFT", castIn, -castIn)
         p.cast.Border:SetPoint("BOTTOMRIGHT", p.cast.Backdrop, "BOTTOMRIGHT", -castIn, castIn)
         if castArt then
-            p.cast.Border:SetBackdrop({ edgeFile = castArt, edgeSize = castEdge })
+            p.cast.Border:SetBackdrop(ns.EdgeBackdropOf(castArt, castEdge))
             local c = ns.BORDER_COLOR
             p.cast.Border:SetBackdropBorderColor(c.r, c.g, c.b, c.a)
             p.cast.Border:Show()
@@ -2492,7 +2491,7 @@ function NP.Layout(p)
             divider:ClearAllPoints()
             divider:SetPoint("TOPLEFT", p.cast.Border, "TOPLEFT")
             divider:SetPoint("BOTTOMRIGHT", p.cast, "BOTTOMLEFT", out, -out)
-            divider:SetBackdrop({ edgeFile = castArt, edgeSize = castEdge })
+            divider:SetBackdrop(ns.EdgeBackdropOf(castArt, castEdge))
             local c = ns.BORDER_COLOR
             divider:SetBackdropBorderColor(c.r, c.g, c.b, c.a)
             K.DividerSide(divider, out / 2)

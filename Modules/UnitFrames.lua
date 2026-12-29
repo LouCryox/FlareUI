@@ -2054,7 +2054,7 @@ local function LayoutCastBar(cast, style, anchor, mode, leftExtra, rightExtra)
     -- and BackdropTemplate does Lua maths on its own size
     cast.Backdrop:SetPoint("TOPLEFT", cast, "TOPLEFT", -iconOffset - wrap, wrap)
     cast.Backdrop:SetPoint("BOTTOMRIGHT", cast, "BOTTOMRIGHT", wrap, -wrap)
-    cast.Backdrop:SetBackdrop({ bgFile = BACKDROP_FILE, insets = { left = wrap, right = wrap, top = wrap, bottom = wrap } })
+    cast.Backdrop:SetBackdrop(ns.FillBackdropOf(BACKDROP_FILE, wrap))
     cast.Backdrop:SetBackdropColor(0, 0, 0, BG_OPACITY)
     cast.Border:ClearAllPoints()
     cast.Border:SetAllPoints(cast.Backdrop)
@@ -6163,7 +6163,7 @@ local function LayoutFrame(f)
     else
         -- (off Forever's plate every frame picks its own border, Forever Style too)
         local edgeFile = GetBorderFile(udb.border or DEFAULT_BORDER)
-        f:SetBackdrop({ bgFile = BACKDROP_FILE, insets = { left = PADDING, right = PADDING, top = PADDING, bottom = PADDING } })
+        f:SetBackdrop(ns.FillBackdropOf(BACKDROP_FILE, PADDING))
         f:SetBackdropColor(0, 0, 0, BG_OPACITY)
         -- the border's own frame sits above the bars
         ApplyBorderStyle(f.Border, edgeFile, height)

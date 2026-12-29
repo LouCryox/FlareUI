@@ -108,4 +108,42 @@ assert(health == before + 3, "and the next poll keys the cache again")
 tick()
 assert(health == before + 3, "then keeps it")
 
-print("PASS: perf-unitframes: cast events by set lookup; polled target-of frames keep unchanged bar colours")
+-- 3. repeated layouts hand SetBackdrop the same cached fill and border tables (no rebuild)
+do
+    local target = assert(UF:GetUnitButton("target"))
+    local cast = assert(target.Cast, "target frame has a cast bar")
+    UF:Refresh()
+    local tracked = { tot, tot.Border, cast.Backdrop, cast.Border }
+    local seen, builds, passed = {}, {}, {}
+    for i, frame in ipairs(tracked) do
+        assert(type(frame.backdropInfo) == "table", "frame " .. i .. " has a backdrop")
+        seen[i] = frame.backdropInfo
+        builds[i] = frame.backdropBuilds or 0
+        local orig = frame.SetBackdrop
+        frame.SetBackdrop = function(self, info)
+            passed[i] = info
+            return orig(self, info)
+        end
+    end
+    UF:Refresh()
+    for i, frame in ipairs(tracked) do
+        frame.SetBackdrop = nil
+        assert(passed[i] == seen[i], "frame " .. i .. " handed the exact same cached backdrop table")
+        assert(frame.backdropInfo == seen[i] and (frame.backdropBuilds or 0) == builds[i],
+            "frame " .. i .. " backdrop not rebuilt on repeated layout")
+    end
+    -- a cast bar height that changes its border wrap gets a new cached table, then reuses it
+    local udb = ns.db.profile.unitframes.units.target
+    local savedH, oldCastBg, oldBuilds = udb.castHeight, cast.Backdrop.backdropInfo, cast.Backdrop.backdropBuilds or 0
+    udb.castHeight = 10
+    UF:Refresh()
+    local thinBg, thinBuilds = cast.Backdrop.backdropInfo, cast.Backdrop.backdropBuilds or 0
+    assert(thinBg ~= oldCastBg and thinBuilds == oldBuilds + 1, "new wrap inset rebuilds cast backdrop once")
+    UF:Refresh()
+    assert(cast.Backdrop.backdropInfo == thinBg and cast.Backdrop.backdropBuilds == thinBuilds,
+        "repeated layout keeps the new cast backdrop table")
+    udb.castHeight = savedH
+    UF:Refresh()
+end
+
+print("PASS: perf-unitframes: cast events by set lookup; polled target-of frames keep unchanged bar colours; shared backdrops reused")
